@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Daily Bible Verse — Worship UI</title>
+<title>Daily Bible Verse — Worship UI (Updated)</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 /* ---------------- Theme variables ---------------- */
 :root{
   --bg: linear-gradient(135deg,#faf5ff 0%, #f0f9ff 50%, #fff0f6 100%);
-  --card: rgba(255,255,255,0.95);
+  --card: rgba(255,255,255,0.96);
   --muted: #5b646f;
   --text: #071423;
   --accent1: #7c3aed; /* purple */
@@ -30,7 +30,6 @@ body[data-theme="dark"]{
   --particle-color: rgba(255,255,255,0.9);
   --player-bg: rgba(255,255,255,0.02);
   --shadow: 0 14px 40px rgba(2,6,23,0.5);
-  /* Slightly brighter accent for neon look */
   --accent1: #9b5cf6;
   --accent2: #60f0d7;
   --accent3: #ff6fcf;
@@ -89,9 +88,9 @@ html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe U
 .crossOverlay svg{width:60vmin;height:60vmin;filter:blur(20px);transform:translateY(-10%);animation:crossFloat 14s ease-in-out infinite;}
 @keyframes crossFloat{0%{transform:translateY(-12%) rotate(-6deg)}50%{transform:translateY(-8%) rotate(6deg)}100%{transform:translateY(-12%) rotate(-6deg)}}
 
-/* dove */
-.dove{position:fixed;right:28px;top:90px;z-index:3;opacity:0.9;transform:translateY(0);animation:doveFloat 6s ease-in-out infinite}
-@keyframes doveFloat{0%{transform:translateY(0)}50%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+/* flying glowing crosses (small) */
+.flying-crosses{position:fixed;inset:0;pointer-events:none;z-index:2;mix-blend-mode:screen}
+.crossSmall{position:absolute;width:36px;height:36px;opacity:0.14;filter:blur(6px);background:linear-gradient(90deg,var(--accent1),var(--accent2));transform:rotate(20deg);border-radius:6px;}
 
 /* footer */
 .footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center;z-index:2}
@@ -131,10 +130,8 @@ html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe U
   </svg>
 </div>
 
-<!-- dove -->
-<div class="dove" aria-hidden="true">
-  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 12c0 0 4-6 10-6 6 0 10 6 10 6s-4 6-10 6C6 18 2 12 2 12z" fill="white" fill-opacity="0.9"/></svg>
-</div>
+<!-- flying small crosses container -->
+<div class="flying-crosses" id="flyingCrosses"></div>
 
 <div class="container">
   <div class="header">
@@ -202,6 +199,9 @@ html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe U
   <div class="footer" id="pageFooter">Made by Juda Prince — All Glory to Jesus ✝</div>
 </div>
 
+<!-- YouTube IFrame API (for detecting end of video to play next) -->
+<script src="https://www.youtube.com/iframe_api"></script>
+
 <script>
 /* ----------------- Data files ----------------- */
 const VERSES_JSON = 'verses.json';
@@ -237,35 +237,104 @@ function pickMusicIndexForDate(date){
 
 /* ------------- renderers ------------- */
 function renderVerse(i){
-  if(!verses.length) return;
+  if(!verses.length) {
+    // show placeholder
+    document.getElementById('engRef').textContent = 'No verses found';
+    document.getElementById('engVerse').textContent = 'Please add a valid verses.json in the site root.';
+    document.getElementById('tamRef').textContent = '';
+    document.getElementById('tamVerse').textContent = '';
+    return;
+  }
   currentIndex = ((i % verses.length)+verses.length)%verses.length;
   const v = verses[currentIndex];
-  document.getElementById('engRef').textContent = v.engRef || '';
-  document.getElementById('engVerse').textContent = v.eng || '';
+  document.getElementById('engRef').textContent = v.engRef || 'Unknown Reference';
+  document.getElementById('engVerse').textContent = v.eng || '(KJV text not available yet)';
   document.getElementById('tamRef').textContent = v.tamRef || '';
-  document.getElementById('tamVerse').textContent = v.tam || '';
+  document.getElementById('tamVerse').textContent = v.tam || '(Tamil translation not available yet)';
 }
 
 function renderMusic(i){
-  if(!music.length) return;
+  if(!music.length) {
+    document.getElementById('musicTitle').textContent = 'No music.json found';
+    document.getElementById('musicArtist').textContent = '';
+    return;
+  }
   currentMusicIndex = ((i % music.length)+music.length)%music.length;
   const m = music[currentMusicIndex];
   document.getElementById('musicTitle').textContent = (m.tamil_song?.title || '') + ' — ' + (m.english_song?.title || '');
   document.getElementById('musicArtist').textContent = (m.tamil_song?.artist || '') + ' • ' + (m.english_song?.artist || '');
-  // ensure placeholders shown until user clicks
-  document.getElementById('playerPlaceholderLeft').style.display='block';
-  document.getElementById('playerPlaceholderRight').style.display='block';
+  // reset placeholders until user clicks
+  document.getElementById('playerWrapperLeft').innerHTML = '<div id="playerPlaceholderLeft" style="color:var(--muted);text-align:center;padding:40px">Click Play to load Tamil video</div>';
+  document.getElementById('playerWrapperRight').innerHTML = '<div id="playerPlaceholderRight" style="color:var(--muted);text-align:center;padding:40px">Click Play to load English video</div>';
 }
 
-/* ------------- play/stop ------------- */
-function loadPlayers(tamilEmbed, engEmbed){
-  // remove existing iframes first
-  const left = document.getElementById('playerWrapperLeft');
-  const right = document.getElementById('playerWrapperRight');
-  left.innerHTML = '<iframe src="'+tamilEmbed+'?rel=0&autoplay=1" allow="autoplay; encrypted-media" style="width:100%;height:200px;border-radius:8px;border:0" loading="lazy"></iframe>';
-  right.innerHTML = '<iframe src="'+engEmbed+'?rel=0&autoplay=1" allow="autoplay; encrypted-media" style="width:100%;height:200px;border-radius:8px;border:0" loading="lazy"></iframe>';
+/* ------------- YouTube player wiring ------------- */
+let ytPlayerLeft = null, ytPlayerRight = null;
+let leftVideoId = '', rightVideoId = '';
+
+// Utility to get video id from embed or full URL
+function extractYouTubeId(url){
+  if(!url) return '';
+  // if already an embed url like https://www.youtube.com/embed/ID
+  const m = url.match(/embed\/([a-zA-Z0-9_-]{6,})/);
+  if(m) return m[1];
+  // watch?v=ID
+  const m2 = url.match(/v=([a-zA-Z0-9_-]{6,})/);
+  if(m2) return m2[1];
+  // short youtu.be/ID
+  const m3 = url.match(/youtu.be\/([a-zA-Z0-9_-]{6,})/);
+  if(m3) return m3[1];
+  return url; // fallback
 }
+
+// called by YouTube API when it loads
+function onYouTubeIframeAPIReady(){ /* required global */ }
+
+/* load players using the API, play left, then when left ends play right */
+function loadPlayers(tamilEmbed, engEmbed){
+  // extract ids
+  leftVideoId = extractYouTubeId(tamilEmbed);
+  rightVideoId = extractYouTubeId(engEmbed);
+  // left: create element
+  const leftWrap = document.getElementById('playerWrapperLeft');
+  leftWrap.innerHTML = '<div id="ytleft"></div>';
+  // right placeholder (will be created later)
+  document.getElementById('playerWrapperRight').innerHTML = '<div id="ytright-placeholder" style="color:var(--muted);text-align:center;padding:40px">English will play after Tamil ends</div>';
+
+  // create left player
+  if(ytPlayerLeft){ ytPlayerLeft.destroy(); ytPlayerLeft = null; }
+  if(ytPlayerRight){ ytPlayerRight.destroy(); ytPlayerRight = null; }
+
+  ytPlayerLeft = new YT.Player('ytleft', {
+    height: '200',
+    width: '100%',
+    videoId: leftVideoId,
+    playerVars: { 'autoplay': 1, 'controls': 1, 'rel': 0, 'playsinline':1 },
+    events: {
+      'onReady': function(e){ try{ e.target.unMute(); }catch(e){} e.target.playVideo(); },
+      'onStateChange': function(event){
+        // when ended (0), load right player
+        if(event.data === YT.PlayerState.ENDED){
+          // create right player (replace placeholder)
+          const rightWrap = document.getElementById('playerWrapperRight');
+          rightWrap.innerHTML = '<div id="ytright"></div>';
+          ytPlayerRight = new YT.Player('ytright', {
+            height: '200',
+            width: '100%',
+            videoId: rightVideoId,
+            playerVars: { 'autoplay': 1, 'controls': 1, 'rel': 0, 'playsinline':1 },
+            events: { 'onReady': function(e){ try{ e.target.unMute(); }catch(e){} e.target.playVideo(); } }
+          });
+        }
+      }
+    }
+  });
+}
+
 function stopPlayers(){
+  if(ytPlayerLeft){ try{ ytPlayerLeft.stopVideo(); ytPlayerLeft.destroy(); }catch(e){} ytPlayerLeft=null; }
+  if(ytPlayerRight){ try{ ytPlayerRight.stopVideo(); ytPlayerRight.destroy(); }catch(e){} ytPlayerRight=null; }
+  // restore placeholders
   document.getElementById('playerWrapperLeft').innerHTML = '<div id="playerPlaceholderLeft" style="color:var(--muted);text-align:center;padding:40px">Click Play to load Tamil video</div>';
   document.getElementById('playerWrapperRight').innerHTML = '<div id="playerPlaceholderRight" style="color:var(--muted);text-align:center;padding:40px">Click Play to load English video</div>';
 }
@@ -284,8 +353,33 @@ function shareTw(){ if(!verses.length) return; const v=verses[currentIndex]; win
 function setTheme(isDark){
   document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
   document.getElementById('themeToggle').textContent = isDark ? 'Light' : 'Dark';
-  // leave gradient variables as defined in CSS; we use the same worship gradient for both themes
 }
+
+/* ------------- flying crosses generator ------------- */
+(function flyingCrosses(){
+  const container = document.getElementById('flyingCrosses');
+  if(!container) return;
+  const count = 8;
+  for(let i=0;i<count;i++){
+    const el = document.createElement('div');
+    el.className = 'crossSmall';
+    // random start positions and size
+    el.style.left = (Math.random()*100) + '%';
+    el.style.top = (Math.random()*100) + '%';
+    el.style.opacity = (0.06 + Math.random()*0.12);
+    const s = 18 + Math.random()*26;
+    el.style.width = s+'px'; el.style.height = s+'px';
+    el.style.borderRadius = '4px';
+    // animate movement
+    const dur = 12 + Math.random()*12;
+    el.animate([
+      { transform: `translateY(0) rotate(${(Math.random()*30-15)}deg)`, opacity: el.style.opacity },
+      { transform: `translateY(-30px) rotate(${(Math.random()*30)}deg)`, opacity: (el.style.opacity*1.2) },
+      { transform: `translateY(0) rotate(${(Math.random()*10-5)}deg)`, opacity: el.style.opacity }
+    ], { duration: dur*1000, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+    container.appendChild(el);
+  }
+})();
 
 /* ------------- particles (worship lights) ------------- */
 (function particles(){
@@ -320,13 +414,12 @@ function setTheme(isDark){
 
 /* ------------- init ------------- */
 (async function init(){
-  // load data
   const v = await tryFetchJSON(VERSES_JSON);
   const m = await tryFetchJSON(MUSIC_JSON);
-  verses = Array.isArray(v) && v.length ? v : [{id:1,engRef:'Psalm 23:1',eng:'The LORD is my shepherd; I shall not want.',tamRef:'சங்கீதம் 23:1',tam:'கர்த்தர் என் மேய்ப்பர்; எனக்கு குறை இல்லை.'}];
-  music = Array.isArray(m) && m.length ? m : [{day:1,tamil_song:{title:'Sample Tamil',artist:'John Jebaraj',youtube:'https://www.youtube.com/embed/i1_NmBcLN-Q'},english_song:{title:'Sample English',artist:'Elevation Worship',youtube:'https://www.youtube.com/embed/KwX1f2gYKZ4'}}];
+  verses = Array.isArray(v) && v.length ? v : [];
+  music = Array.isArray(m) && m.length ? m : [];
 
-  // initial render
+  // initial render: show today's verse and music
   renderVerse(pickIndexForDate(new Date()));
   renderMusic(pickMusicIndexForDate(new Date()));
 
@@ -338,28 +431,32 @@ function setTheme(isDark){
   document.getElementById('shareWhats').addEventListener('click', shareWhats);
   document.getElementById('shareTwitter').addEventListener('click', shareTw);
 
-  // play/stop wiring
+  // play/stop wiring (uses YT API)
   document.getElementById('playBtn').addEventListener('click', ()=>{
-    if(!music.length) return;
+    if(!music.length) return alert('music.json missing or empty');
     const m = music[currentMusicIndex];
-    // if video ID looks like embed URL, we use as-is
-    loadPlayers(m.tamil_song.youtube, m.english_song.youtube);
+    // create players: using embed URLs or ids
+    const tamil = m.tamil_song?.youtube || m.tamil_song?.url;
+    const eng = m.english_song?.youtube || m.english_song?.url;
+    if(!tamil) return alert('Tamil video URL missing for today');
+    loadPlayers(tamil, eng || '');
   });
   document.getElementById('stopBtn').addEventListener('click', stopPlayers);
 
   // theme toggle
-  const isDarkInit = true;
-  setTheme(isDarkInit);
+  setTheme(true);
   document.getElementById('themeToggle').addEventListener('click', ()=>{
     const nowDark = document.body.getAttribute('data-theme') === 'dark';
     setTheme(!nowDark);
   });
 
-  // save favourite button (simple localStorage)
+  // save favourite button
   document.getElementById('saveFav').addEventListener('click', ()=>{
     const favs = JSON.parse(localStorage.getItem('dj_favs')||'[]');
     const v = verses[currentIndex];
-    if(!favs.find(x=>x.id===v.id)) { favs.push(v); localStorage.setItem('dj_favs', JSON.stringify(favs)); alert('Saved to favourites'); } else alert('Already saved');
+    if(!v) return alert('No verse to save');
+    if(!favs.find(x=>x.id===v.id)) { favs.push(v); localStorage.setItem('dj_favs', JSON.stringify(favs)); alert('Saved to favourites'); }
+    else alert('Already saved');
   });
 
 })();
