@@ -3,96 +3,70 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Daily Bible Verse — Enhanced Worship UI</title>
+<title>Daily Bible Verse — Worship UI</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
+/* ---------------- Theme variables ---------------- */
 :root{
-  --bg-light:#fbf8ff;
-  --card-light:#ffffff;
-  --muted-light:#6b7280;
-  --accent-light-1: #7c3aed; /* purple */
-  --accent-light-2: #3b82f6; /* blue */
-  --accent-light-3: #ec4899; /* pink */
+  --bg: linear-gradient(135deg,#faf5ff 0%, #f0f9ff 50%, #fff0f6 100%);
+  --card: rgba(255,255,255,0.95);
+  --muted: #5b646f;
+  --text: #071423;
+  --accent1: #7c3aed; /* purple */
+  --accent2: #3b82f6; /* blue */
+  --accent3: #ec4899; /* pink */
   --glass: rgba(255,255,255,0.6);
-  --text:#0b1220;
+  --particle-color: rgba(255,255,255,0.92);
+  --player-bg: rgba(255,255,255,0.02);
+  --shadow: 0 10px 30px rgba(12,13,20,0.06);
 }
-[data-theme="dark"]{
-  --bg: #05060a;
-  --card: linear-gradient(180deg, rgba(6,6,12,0.6), rgba(11,8,18,0.65));
-  --muted: #bfc9e3;
-  --accent-1: #9b5cf6;
-  --accent-2: #5eead4;
-  --accent-3: #8b5cf6;
-  --text: #f3f4f6;
+
+/* Dark worship theme uses the same gradient but darkened */
+body[data-theme="dark"]{
+  --bg: linear-gradient(180deg,#05060a 0%, #081022 40%, #0b0f18 100%);
+  --card: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  --muted: #9aa6c6;
+  --text: #eef2ff;
+  --particle-color: rgba(255,255,255,0.9);
+  --player-bg: rgba(255,255,255,0.02);
+  --shadow: 0 14px 40px rgba(2,6,23,0.5);
+  /* Slightly brighter accent for neon look */
+  --accent1: #9b5cf6;
+  --accent2: #60f0d7;
+  --accent3: #ff6fcf;
 }
-[data-theme="light"]{
-  --bg: linear-gradient(135deg, #f8f3ff 0%, #f3f8ff 50%, #fff6fb 100%);
-  --card: var(--card-light);
-  --muted: var(--muted-light);
-  --accent-1: var(--accent-light-1);
-  --accent-2: var(--accent-light-2);
-  --accent-3: var(--accent-light-3);
-  --text: var(--text);
-}
-html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
-.container{max-width:1100px;margin:28px auto;padding:20px;}
+
+/* base page */
+html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;}
+.container{max-width:1150px;margin:26px auto;padding:20px;}
 .header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
 .title{font-weight:700;font-size:22px;letter-spacing:-0.5px;}
 .subtitle{color:var(--muted);font-size:13px;margin-top:4px;}
 .controls{display:flex;gap:8px;align-items:center;}
 .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:10px;color:var(--text);cursor:pointer;font-weight:600;}
-.pill{background:linear-gradient(90deg,var(--accent-1),var(--accent-2));color:white;padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px;box-shadow:0 6px 18px rgba(124,58,237,0.12)}
+.pill{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white;padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px;box-shadow:0 6px 18px rgba(124,58,237,0.12)}
 
-/* Cards grid */
+/* grid and cards */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
-@media(max-width:880px){.grid{grid-template-columns:1fr}}
-
-/* Verse card */
-.card{background:var(--card);border-radius:14px;padding:18px;box-shadow:0 10px 30px rgba(2,6,23,0.12);position:relative;overflow:hidden;}
-.card h3{margin:0;font-size:15px;color:var(--muted);}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:14px;padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.card h3{margin:0;font-size:13px;color:var(--muted);font-weight:700}
 .card h2{margin:6px 0 0;font-size:18px;font-weight:700}
 .card p{margin-top:12px;color:var(--muted);line-height:1.6;font-size:15px}
 
-/* Pulse glow behind cards */
-.card::before{
-  content:'';position:absolute;inset:-40%;z-index:0;background:radial-gradient(circle at 10% 20%, rgba(124,58,237,0.14), transparent 10%),
-                                              radial-gradient(circle at 85% 80%, rgba(59,130,246,0.08), transparent 12%);
-  transform:translateY(0);opacity:1;transition:opacity .6s ease;filter:blur(30px);
-}
-.card:hover::before{transform:scale(1.02);opacity:1;}
+/* action buttons */
+.smallBtn{padding:8px 12px;border-radius:8px;border:0;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white;font-weight:700;cursor:pointer}
+.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:8px;color:var(--text);cursor:pointer}
 
-/* Smooth fade-in */
-.fade-in{animation:fadeIn .7s ease both}
-@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-
-/* Music player area */
-.player{display:flex;gap:14px;align-items:flex-start;background:var(--card);padding:14px;border-radius:14px;box-shadow:0 10px 30px rgba(2,6,23,0.12);overflow:hidden;position:relative}
+/* music area */
+.player{display:flex;gap:14px;align-items:flex-start;background:var(--card);padding:14px;border-radius:14px;box-shadow:var(--shadow);overflow:hidden;position:relative}
 .player .info{flex:1}
 .player .players{flex:1;display:flex;gap:12px}
 .player iframe{width:100%;height:200px;border-radius:10px;border:0}
 
-/* floating particles (canvas overlay) */
-#particleCanvas{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:2;}
-
-/* moving clouds */
-.clouds{position:fixed;left:0;right:0;top:0;height:220px;overflow:hidden;z-index:0;opacity:0.12;mix-blend-mode:screen}
-.clouds .cloud{position:absolute;top:30px;width:600px;height:160px;background:radial-gradient(closest-side,rgba(255,255,255,0.9),rgba(255,255,255,0.6));border-radius:50%;filter:blur(28px);opacity:0.35;transform:translateX(-20%);animation:cloudMove 70s linear infinite;}
-.clouds .cloud.c1{left:-20%;top:10%;animation-duration:90s;opacity:0.14}
-.clouds .cloud.c2{left:-40%;top:40%;animation-duration:110s;opacity:0.10}
-@keyframes cloudMove{0%{transform:translateX(-40%)}100%{transform:translateX(140%)}}
-
-/* cross-shaped gradient motion (SVG overlay) */
-.crossOverlay{position:fixed;inset:0;z-index:1;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:0.06}
-.crossOverlay svg{width:60vmin;height:60vmin;filter:blur(20px);transform:translateY(-10%);animation:crossFloat 14s ease-in-out infinite;}
-@keyframes crossFloat{0%{transform:translateY(-12%) rotate(-6deg)}50%{transform:translateY(-8%) rotate(6deg)}100%{transform:translateY(-12%) rotate(-6deg)}}
-
-/* tiny dove svg */
-.dove{position:fixed;right:28px;top:90px;z-index:3;opacity:0.9;transform:translateY(0);animation:doveFloat 6s ease-in-out infinite;}
-@keyframes doveFloat{0%{transform:translateY(0)}50%{transform:translateY(-8px)}100%{transform:translateY(0)}}
-
 /* equalizer bars */
-.equalizer{display:flex;gap:6px;align-items:end;height:32px}
-.equalizer div{width:6px;background:linear-gradient(180deg,var(--accent-2),var(--accent-1));border-radius:4px;animation:bar 1s infinite ease-in-out;}
+.equalizer{display:flex;gap:6px;align-items:end;height:32px;margin-top:8px}
+.equalizer div{width:6px;background:linear-gradient(180deg,var(--accent2),var(--accent1));border-radius:4px;animation:bar 1s infinite ease-in-out;}
 .equalizer div:nth-child(1){height:8px;animation-delay:0s}
 .equalizer div:nth-child(2){height:16px;animation-delay:0.1s}
 .equalizer div:nth-child(3){height:10px;animation-delay:0.2s}
@@ -100,14 +74,30 @@ html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe U
 .equalizer div:nth-child(5){height:6px;animation-delay:0.05s}
 @keyframes bar{0%{transform:scaleY(0.4)}50%{transform:scaleY(1)}100%{transform:scaleY(0.4)}}
 
-/* buttons */
-.smallBtn{padding:8px 12px;border-radius:8px;border:0;background:linear-gradient(90deg,var(--accent-1),var(--accent-2));color:white;font-weight:700;cursor:pointer}
+/* floating particles */
+#particleCanvas{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:1;mix-blend-mode:screen}
 
-/* bottom footer */
-.footer{margin-top:20px;color:var(--muted);font-size:13px;text-align:center}
+/* clouds */
+.clouds{position:fixed;left:0;right:0;top:0;height:220px;overflow:hidden;z-index:0;opacity:0.12;mix-blend-mode:screen}
+.clouds .cloud{position:absolute;top:30px;width:600px;height:160px;background:radial-gradient(closest-side,rgba(255,255,255,0.9),rgba(255,255,255,0.6));border-radius:50%;filter:blur(28px);opacity:0.35;transform:translateX(-20%);animation:cloudMove 90s linear infinite;}
+.clouds .cloud.c1{left:-20%;top:10%;animation-duration:95s;opacity:0.18}
+.clouds .cloud.c2{left:-40%;top:40%;animation-duration:110s;opacity:0.12}
+@keyframes cloudMove{0%{transform:translateX(-40%)}100%{transform:translateX(140%)}}
+
+/* cross svg center */
+.crossOverlay{position:fixed;inset:0;z-index:0;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:0.06}
+.crossOverlay svg{width:60vmin;height:60vmin;filter:blur(20px);transform:translateY(-10%);animation:crossFloat 14s ease-in-out infinite;}
+@keyframes crossFloat{0%{transform:translateY(-12%) rotate(-6deg)}50%{transform:translateY(-8%) rotate(6deg)}100%{transform:translateY(-12%) rotate(-6deg)}}
+
+/* dove */
+.dove{position:fixed;right:28px;top:90px;z-index:3;opacity:0.9;transform:translateY(0);animation:doveFloat 6s ease-in-out infinite}
+@keyframes doveFloat{0%{transform:translateY(0)}50%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+
+/* footer */
+.footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center;z-index:2}
 
 /* responsive */
-@media(max-width:880px){
+@media(max-width:900px){
   .player iframe{height:160px}
   .clouds{height:140px}
 }
@@ -115,16 +105,16 @@ html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe U
 </head>
 <body data-theme="dark">
 
-<!-- floating particle canvas -->
+<!-- particles -->
 <canvas id="particleCanvas"></canvas>
 
-<!-- moving clouds overlay -->
+<!-- clouds -->
 <div class="clouds" aria-hidden="true">
   <div class="cloud c1"></div>
   <div class="cloud c2"></div>
 </div>
 
-<!-- cross gradient overlay -->
+<!-- cross gradient -->
 <div class="crossOverlay" aria-hidden="true">
   <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -161,7 +151,7 @@ html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe U
   </div>
 
   <div class="grid">
-    <section class="card fade-in" id="engCard" aria-live="polite">
+    <section class="card" id="engCard" aria-live="polite">
       <h3>English — KJV</h3>
       <h2 id="engRef">Loading...</h2>
       <p id="engVerse">—</p>
@@ -172,7 +162,7 @@ html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe U
       </div>
     </section>
 
-    <section class="card fade-in" id="tamCard" aria-live="polite">
+    <section class="card" id="tamCard" aria-live="polite">
       <h3>தமிழ் — Public-domain</h3>
       <h2 id="tamRef">Loading...</h2>
       <p id="tamVerse">—</p>
@@ -184,116 +174,194 @@ html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe U
     </section>
   </div>
 
-  <section style="margin-top:20px" class="player fade-in">
+  <section style="margin-top:20px" class="player">
     <div class="info">
       <div style="font-size:14px;color:var(--muted)">Music of the Day</div>
       <div id="musicTitle" style="font-weight:700;margin-top:6px">Loading...</div>
       <div id="musicArtist" style="color:var(--muted);margin-top:4px;font-size:13px"> </div>
-      <div style="margin-top:10px"><div class="equalizer" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div></div></div>
+      <div><div class="equalizer" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div></div></div>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button id="playBtn" class="smallBtn">Play</button>
+        <button id="stopBtn" class="ghost">Stop</button>
+      </div>
     </div>
     <div class="players">
       <div style="flex:1">
-        <div id="playerWrapperLeft" style="background:rgba(0,0,0,0.45);border-radius:10px;padding:6px">
-          <div id="playerPlaceholderLeft" style="color:white;text-align:center;padding:40px">Click Play to load Tamil video</div>
+        <div id="playerWrapperLeft" style="background:var(--player-bg);border-radius:10px;padding:6px">
+          <div id="playerPlaceholderLeft" style="color:var(--muted);text-align:center;padding:40px">Click Play to load Tamil video</div>
         </div>
       </div>
       <div style="flex:1">
-        <div id="playerWrapperRight" style="background:rgba(0,0,0,0.45);border-radius:10px;padding:6px">
-          <div id="playerPlaceholderRight" style="color:white;text-align:center;padding:40px">Click Play to load English video</div>
+        <div id="playerWrapperRight" style="background:var(--player-bg);border-radius:10px;padding:6px">
+          <div id="playerPlaceholderRight" style="color:var(--muted);text-align:center;padding:40px">Click Play to load English video</div>
         </div>
       </div>
     </div>
   </section>
 
-  <div style="margin-top:18px" class="footer">Made by Juda Prince — All Glory to Jesus ✝</div>
+  <div class="footer" id="pageFooter">Made by Juda Prince — All Glory to Jesus ✝</div>
 </div>
 
 <script>
-// Load JSON and power UI
+/* ----------------- Data files ----------------- */
 const VERSES_JSON = 'verses.json';
 const MUSIC_JSON = 'music.json';
 let verses = [], music = [];
 let currentIndex = 0, currentMusicIndex = 0;
 
-async function loadJson(path){ try{ const r=await fetch(path,{cache:'no-store'}); if(!r.ok) throw new Error('no'); return await r.json(); }catch(e){ return null; } }
+/* ------------- Safe fetch helper ------------- */
+async function tryFetchJSON(path){
+  try{
+    const r = await fetch(path, {cache:'no-store'});
+    if(!r.ok) throw new Error('no');
+    return await r.json();
+  }catch(e){
+    return null;
+  }
+}
 
-function pickIndexForDate(date){ if(!verses.length) return 0; return (date.getFullYear() + date.getMonth() + date.getDate()) % verses.length; }
-function dayOfYear(date){ const start = new Date(date.getFullYear(),0,0); const diff = date - start; return Math.floor(diff/(1000*60*60*24)); }
-function pickMusicIndexForDate(date){ if(!music.length) return 0; return dayOfYear(date) % music.length; }
+/* ------------- helpers ------------- */
+function pickIndexForDate(date){
+  if(!verses.length) return 0;
+  return (date.getFullYear() + (date.getMonth()+1) + date.getDate()) % verses.length;
+}
+function dayOfYear(date){
+  const start = new Date(date.getFullYear(),0,0);
+  const diff = date - start;
+  return Math.floor(diff/(1000*60*60*24));
+}
+function pickMusicIndexForDate(date){
+  if(!music.length) return 0;
+  return dayOfYear(date) % music.length;
+}
 
+/* ------------- renderers ------------- */
 function renderVerse(i){
   if(!verses.length) return;
-  currentIndex = ((i%verses.length)+verses.length)%verses.length;
+  currentIndex = ((i % verses.length)+verses.length)%verses.length;
   const v = verses[currentIndex];
-  document.getElementById('engRef').textContent = v.engRef;
-  document.getElementById('engVerse').textContent = v.eng;
-  document.getElementById('tamRef').textContent = v.tamRef;
-  document.getElementById('tamVerse').textContent = v.tam;
+  document.getElementById('engRef').textContent = v.engRef || '';
+  document.getElementById('engVerse').textContent = v.eng || '';
+  document.getElementById('tamRef').textContent = v.tamRef || '';
+  document.getElementById('tamVerse').textContent = v.tam || '';
 }
 
 function renderMusic(i){
   if(!music.length) return;
-  currentMusicIndex = ((i%music.length)+music.length)%music.length;
+  currentMusicIndex = ((i % music.length)+music.length)%music.length;
   const m = music[currentMusicIndex];
-  document.getElementById('musicTitle').textContent = m.tamil_song.title + ' — ' + m.english_song.title;
-  document.getElementById('musicArtist').textContent = m.tamil_song.artist + ' • ' + m.english_song.artist;
-  // prepare play handlers
-  document.getElementById('playBtn')?.remove();
-  // create play/stop buttons
-  const left = document.getElementById('playerWrapperLeft');
-  const right = document.getElementById('playerWrapperRight');
-  const playBtn = document.createElement('button');
-  playBtn.textContent='Play';
-  playBtn.className='btn';
-  playBtn.onclick = ()=>{
-    left.innerHTML = '<iframe src=\"'+m.tamil_song.youtube+'?rel=0&autoplay=1\" allow=\"autoplay; encrypted-media\" style=\"width:100%;height:200px;border-radius:8px;border:0\"></iframe>';
-    right.innerHTML = '<iframe src=\"'+m.english_song.youtube+'?rel=0&autoplay=1\" allow=\"autoplay; encrypted-media\" style=\"width:100%;height:200px;border-radius:8px;border:0\"></iframe>';
-  };
-  const stopBtn = document.createElement('button');
-  stopBtn.textContent='Stop';
-  stopBtn.className='btn';
-  stopBtn.onclick = ()=>{ left.innerHTML = '<div id=\"playerPlaceholderLeft\" style=\"color:white;text-align:center;padding:40px\">Click Play to load Tamil video</div>'; right.innerHTML = '<div id=\"playerPlaceholderRight\" style=\"color:white;text-align:center;padding:40px\">Click Play to load English video</div>'; };
-  // insert buttons to top-right of .player container
-  const pinfo = document.querySelector('.player .info');
-  if(pinfo){ // remove old if exists
-    const existing = pinfo.querySelector('.playControls'); if(existing) existing.remove();
-    const wrapper = document.createElement('div'); wrapper.className='playControls'; wrapper.style.marginTop='8px'; wrapper.appendChild(playBtn); wrapper.appendChild(stopBtn);
-    pinfo.appendChild(wrapper);
-  }
+  document.getElementById('musicTitle').textContent = (m.tamil_song?.title || '') + ' — ' + (m.english_song?.title || '');
+  document.getElementById('musicArtist').textContent = (m.tamil_song?.artist || '') + ' • ' + (m.english_song?.artist || '');
+  // ensure placeholders shown until user clicks
+  document.getElementById('playerPlaceholderLeft').style.display='block';
+  document.getElementById('playerPlaceholderRight').style.display='block';
 }
 
-// share/copy
-function copyVerse(){ if(!verses.length) return; const v=verses[currentIndex]; navigator.clipboard.writeText(v.engRef+' - '+v.eng+'\\n\\n'+v.tamRef+' - '+v.tam).then(()=>alert('Copied')) }
-function shareWhats(){ if(!verses.length) return; const v=verses[currentIndex]; const t=encodeURIComponent(v.engRef+' - '+v.eng+'\\n\\n'+v.tamRef+' - '+v.tam); window.open('https://wa.me/?text='+t,'_blank') }
-function shareTw(){ if(!verses.length) return; const v=verses[currentIndex]; window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(v.engRef+' - '+v.eng),'_blank') }
+/* ------------- play/stop ------------- */
+function loadPlayers(tamilEmbed, engEmbed){
+  // remove existing iframes first
+  const left = document.getElementById('playerWrapperLeft');
+  const right = document.getElementById('playerWrapperRight');
+  left.innerHTML = '<iframe src="'+tamilEmbed+'?rel=0&autoplay=1" allow="autoplay; encrypted-media" style="width:100%;height:200px;border-radius:8px;border:0" loading="lazy"></iframe>';
+  right.innerHTML = '<iframe src="'+engEmbed+'?rel=0&autoplay=1" allow="autoplay; encrypted-media" style="width:100%;height:200px;border-radius:8px;border:0" loading="lazy"></iframe>';
+}
+function stopPlayers(){
+  document.getElementById('playerWrapperLeft').innerHTML = '<div id="playerPlaceholderLeft" style="color:var(--muted);text-align:center;padding:40px">Click Play to load Tamil video</div>';
+  document.getElementById('playerWrapperRight').innerHTML = '<div id="playerPlaceholderRight" style="color:var(--muted);text-align:center;padding:40px">Click Play to load English video</div>';
+}
 
-// init
-(async function init(){
-  const v = await loadJson(VERSES_JSON); const m = await loadJson(MUSIC_JSON);
-  verses = Array.isArray(v)&&v.length? v : [{id:1,engRef:'Psalm 23:1',eng:'The LORD is my shepherd; I shall not want.',tamRef:'சங்கீதம் 23:1',tam:'கர்த்தர் என் மேய்ப்பர்; எனக்கு குறை இல்லை.'}];
-  music = Array.isArray(m)&&m.length? m : [{day:1,tamil_song:{title:'Sample Tamil',artist:'John Jebaraj',youtube:'https://www.youtube.com/embed/i1_NmBcLN-Q'},english_song:{title:'Sample English',artist:'Elevation Worship',youtube:'https://www.youtube.com/embed/KwX1f2gYKZ4'}}];
-  renderVerse(pickIndexForDate(new Date())); renderMusic(pickMusicIndexForDate(new Date()));
-  document.getElementById('nextBtn').addEventListener('click',()=>renderVerse(currentIndex+1));
-  document.getElementById('prevBtn').addEventListener('click',()=>renderVerse(currentIndex-1));
-  document.getElementById('todayBtn').addEventListener('click',()=>{ renderVerse(pickIndexForDate(new Date())); renderMusic(pickMusicIndexForDate(new Date())); });
-  document.getElementById('copyBtn').addEventListener('click',copyVerse);
-  document.getElementById('shareWhats').addEventListener('click',shareWhats);
-  document.getElementById('shareTwitter').addEventListener('click',shareTw);
-  document.getElementById('themeToggle').addEventListener('click',()=>{
-    const el=document.body; if(el.getAttribute('data-theme')==='dark'){ el.setAttribute('data-theme','light'); document.getElementById('themeToggle').textContent='Dark'; } else { el.setAttribute('data-theme','dark'); document.getElementById('themeToggle').textContent='Light'; }
-  });
+/* ------------- share/copy ------------- */
+function copyVerse(){
+  if(!verses.length) return;
+  const v = verses[currentIndex];
+  const text = `${v.engRef} — ${v.eng}\n\n${v.tamRef} — ${v.tam}`;
+  navigator.clipboard.writeText(text).then(()=> alert('Verse copied to clipboard'));
+}
+function shareWhats(){ if(!verses.length) return; const v=verses[currentIndex]; window.open('https://wa.me/?text='+encodeURIComponent(v.engRef+' - '+v.eng+'\\n\\n'+v.tamRef+' - '+v.tam),'_blank');}
+function shareTw(){ if(!verses.length) return; const v=verses[currentIndex]; window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(v.engRef+' - '+v.eng),'_blank');}
+
+/* ------------- theme toggle ------------- */
+function setTheme(isDark){
+  document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('themeToggle').textContent = isDark ? 'Light' : 'Dark';
+  // leave gradient variables as defined in CSS; we use the same worship gradient for both themes
+}
+
+/* ------------- particles (worship lights) ------------- */
+(function particles(){
+  const canvas = document.getElementById('particleCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w = canvas.width = innerWidth, h = canvas.height = innerHeight;
+  const parts = [];
+  function rand(min,max){return Math.random()*(max-min)+min;}
+  function resize(){ w = canvas.width = innerWidth; h = canvas.height = innerHeight; }
+  addEventListener('resize', resize);
+  for(let i=0;i<80;i++){ parts.push({x:rand(0,w),y:rand(0,h),r:rand(0.6,2.6),vx:rand(-0.25,0.25),vy:rand(0.05,0.4),alpha:rand(0.05,0.9)}) }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for(const p of parts){
+      p.x += p.vx;
+      p.y -= p.vy*0.6;
+      if(p.x < -20) p.x = w + 20;
+      if(p.x > w + 20) p.x = -20;
+      if(p.y < -20) p.y = h + 20;
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.04 + p.alpha*0.4) + ')';
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = 'rgba(124,58,237,0.5)';
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
 })();
 
-/* PARTICLES for worship lights */
-(function particles(){
-  const canvas=document.getElementById('particleCanvas'); if(!canvas) return;
-  const ctx=canvas.getContext('2d'); let w=canvas.width=innerWidth, h=canvas.height=innerHeight; const parts=[];
-  function resize(){ w=canvas.width=innerWidth; h=canvas.height=innerHeight; }
-  addEventListener('resize',resize);
-  function rand(min,max){return Math.random()*(max-min)+min;}
-  for(let i=0;i<80;i++){ parts.push({x:rand(0,w),y:rand(0,h),r:rand(0.6,2.6),vx:rand(-0.2,0.2),vy:rand(-0.05,0.3),alpha:rand(0.1,0.9)}) }
-  function draw(){ ctx.clearRect(0,0,w,h); for(const p of parts){ p.x+=p.vx; p.y-=p.vy*0.6; p.alpha+=Math.sin(Date.now()/1000+p.r)/200; if(p.y< -20) p.y=h+20; ctx.beginPath(); ctx.fillStyle='rgba(255,255,255,'+ (0.05+p.alpha*0.35) +')'; ctx.shadowBlur=12; ctx.shadowColor='rgba(124,58,237,0.6)'; ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); } requestAnimationFrame(draw); }
-  draw();
+/* ------------- init ------------- */
+(async function init(){
+  // load data
+  const v = await tryFetchJSON(VERSES_JSON);
+  const m = await tryFetchJSON(MUSIC_JSON);
+  verses = Array.isArray(v) && v.length ? v : [{id:1,engRef:'Psalm 23:1',eng:'The LORD is my shepherd; I shall not want.',tamRef:'சங்கீதம் 23:1',tam:'கர்த்தர் என் மேய்ப்பர்; எனக்கு குறை இல்லை.'}];
+  music = Array.isArray(m) && m.length ? m : [{day:1,tamil_song:{title:'Sample Tamil',artist:'John Jebaraj',youtube:'https://www.youtube.com/embed/i1_NmBcLN-Q'},english_song:{title:'Sample English',artist:'Elevation Worship',youtube:'https://www.youtube.com/embed/KwX1f2gYKZ4'}}];
+
+  // initial render
+  renderVerse(pickIndexForDate(new Date()));
+  renderMusic(pickMusicIndexForDate(new Date()));
+
+  // button wiring
+  document.getElementById('nextBtn').addEventListener('click', ()=>{ renderVerse(currentIndex+1); });
+  document.getElementById('prevBtn').addEventListener('click', ()=>{ renderVerse(currentIndex-1); });
+  document.getElementById('todayBtn').addEventListener('click', ()=>{ renderVerse(pickIndexForDate(new Date())); renderMusic(pickMusicIndexForDate(new Date())); });
+  document.getElementById('copyBtn').addEventListener('click', copyVerse);
+  document.getElementById('shareWhats').addEventListener('click', shareWhats);
+  document.getElementById('shareTwitter').addEventListener('click', shareTw);
+
+  // play/stop wiring
+  document.getElementById('playBtn').addEventListener('click', ()=>{
+    if(!music.length) return;
+    const m = music[currentMusicIndex];
+    // if video ID looks like embed URL, we use as-is
+    loadPlayers(m.tamil_song.youtube, m.english_song.youtube);
+  });
+  document.getElementById('stopBtn').addEventListener('click', stopPlayers);
+
+  // theme toggle
+  const isDarkInit = true;
+  setTheme(isDarkInit);
+  document.getElementById('themeToggle').addEventListener('click', ()=>{
+    const nowDark = document.body.getAttribute('data-theme') === 'dark';
+    setTheme(!nowDark);
+  });
+
+  // save favourite button (simple localStorage)
+  document.getElementById('saveFav').addEventListener('click', ()=>{
+    const favs = JSON.parse(localStorage.getItem('dj_favs')||'[]');
+    const v = verses[currentIndex];
+    if(!favs.find(x=>x.id===v.id)) { favs.push(v); localStorage.setItem('dj_favs', JSON.stringify(favs)); alert('Saved to favourites'); } else alert('Already saved');
+  });
+
 })();
 </script>
 </body>
